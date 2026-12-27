@@ -1,0 +1,638 @@
+:root {
+  --font: "Helvetica Neue", Helvetica, "Nimbus Sans L", "Nimbus Sans", FreeSans, "Liberation Sans", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+#stage.dragging { cursor: grabbing; }
+
+.site-foot {
+  position: fixed;
+  left: 22px;
+  right: 24px;
+  bottom: 18px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font: 600 10px/1 var(--font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.36);
+  pointer-events: none;
+}
+
+.site-foot a { color: inherit; text-decoration: none; pointer-events: auto; }
+.site-foot a:hover { color: rgba(255, 255, 255, 0.82); }
+.site-foot .foot-hint { opacity: 0.85; white-space: nowrap; }
+
+@media (max-width: 680px) {
+  .site-foot { left: 14px; right: 14px; bottom: 12px; font-size: 8px; letter-spacing: 0.1em; }
+  .site-foot .foot-hint { display: none; }
+}
+
+.labels, .cards { position: absolute; inset: 0; }
+.labels { z-index: 1; }
+.cards { z-index: 2; }
+
+/* ---------- card shell ---------- */
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 225px;
+  margin-left: -180px;
+  margin-top: -112.5px;
+  border-radius: 9px;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+
+.poster {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 900px;
+  height: 540px;
+  overflow: hidden;
+  transform: scale(0.4);
+  transform-origin: 0 0;
+  background: var(--bg);
+  color: #0c0c0c;
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.poster .tiny {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- labels ---------- */
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 393px;
+  height: 238px;
+  margin-left: -196.5px;
+  margin-top: -119px;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.label span {
+  position: absolute;
+  font-family: var(--font);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.label .name { left: 42px; top: 257px; }
+.label .idx  { left: 285px; top: 272px; }
+
+/* =====================================================
+   001 — Archive (cream, sideways list)
+   ===================================================== */
+
+.p-archive { background: #dfe3c9; }
+
+.p-archive .side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 540px;
+  height: 900px;
+  padding: 26px 34px 22px;
+  transform: translate(0, 540px) rotate(-90deg);
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.p-archive .meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.p-archive .row {
+  display: flex;
+  align-items: baseline;
+  height: 65px;
+  border-bottom: 1px solid rgba(12, 12, 12, 0.12);
+  flex: 0 0 auto;
+}
+
+.p-archive .num {
+  width: 44px;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: right;
+  padding-right: 14px;
+  letter-spacing: -0.02em;
+}
+
+.p-archive .brand {
+  font-size: 55px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 65px;
+}
+
+.p-archive .foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+
+/* =====================================================
+   002 — Typo (orange red, small centered index)
+   ===================================================== */
+
+.p-typo { background: #ea3302; }
+
+.p-typo .list {
+  position: absolute;
+  left: 50%;
+  top: 150px;
+  width: 250px;
+  transform: translateX(-50%);
+  font-size: 8.5px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.p-typo .list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.p-typo .list b { font-weight: 700; }
+
+.p-typo .top { top: 14px; left: 50%; transform: translateX(-50%); }
+.p-typo .bot { bottom: 16px; right: 24px; }
+
+/* =====================================================
+   003 — Terminal (lime, system index)
+   ===================================================== */
+
+.p-terminal { background: #88af08; }
+
+.p-terminal .tl {
+  position: absolute;
+  left: 104px;
+  top: 138px;
+  font-size: 39px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+}
+
+.p-terminal .tl div:nth-child(2) { margin-left: -12px; }
+.p-terminal .tl div:nth-child(3) { margin-left: -24px; }
+.p-terminal .tl div:nth-child(4) { margin-left: -38px; }
+
+.p-terminal .arrows {
+  position: absolute;
+  left: 244px;
+  top: 302px;
+  font-size: 40px;
+  letter-spacing: -0.2em;
+  font-weight: 400;
+}
+
+.p-terminal .sqmark {
+  position: absolute;
+  left: 278px;
+  top: 356px;
+  width: 20px;
+  height: 20px;
+  background: #0c0c0c;
+}
+
+.p-terminal .down {
+  position: absolute;
+  left: 280px;
+  top: 386px;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.p-terminal .sqarrow {
+  position: absolute;
+  left: 196px;
+  top: 448px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.p-terminal .sqarrow i {
+  width: 18px;
+  height: 18px;
+  background: #0c0c0c;
+  display: block;
+}
+
+.p-terminal .year2001 {
+  position: absolute;
+  left: 190px;
+  top: 482px;
+  font-size: 33px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.p-terminal .bits {
+  position: absolute;
+  left: 196px;
+  top: 518px;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+}
+
+.p-terminal .y1984 {
+  position: absolute;
+  left: 436px;
+  top: 150px;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.p-terminal .stack {
+  position: absolute;
+  left: 520px;
+  top: 262px;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+
+.p-terminal .stack div { transform: translateX(calc(var(--i) * -18px)); }
+
+.p-terminal .msg {
+  position: absolute;
+  left: 812px;
+  top: 70px;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  transform: rotate(0deg);
+}
+
+.p-terminal .bot { bottom: 16px; right: 24px; }
+.p-terminal .top { top: 16px; left: 24px; }
+
+/* =====================================================
+   004 — T3 Radio (yellow, cascading station id)
+   ===================================================== */
+
+.p-radio { background: #e6d60b; }
+
+.p-radio .row {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 49px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.p-radio .row1 { left: 96px; top: 124px; }
+.p-radio .row2 { left: 4px; top: 238px; }
+
+.p-radio .dot {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #0c0c0c;
+  flex: 0 0 auto;
+}
+
+.p-radio .sq {
+  width: 25px;
+  height: 25px;
+  background: #0c0c0c;
+  flex: 0 0 auto;
+}
+
+.p-radio .c4 {
+  width: 42px;
+  height: 42px;
+  border: 3px solid #0c0c0c;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.p-radio .sign {
+  position: absolute;
+  left: 34px;
+  top: 42px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.p-radio .top { top: 16px; right: 22px; }
+.p-radio .bot { bottom: 16px; right: 24px; }
+
+/* =====================================================
+   005 — Stretch (pink, T5 typography ladder)
+   ===================================================== */
+
+.p-stretch { background: #f393e8; }
+
+.p-stretch .rows {
+  position: absolute;
+  left: 46px;
+  right: 44px;
+  top: 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.p-stretch .r {
+  display: flex;
+  align-items: center;
+  height: 49px;
+  gap: 10px;
+}
+
+.p-stretch .r .t {
+  width: 66px;
+  flex: 0 0 auto;
+  font-size: 33px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.p-stretch .r .line {
+  flex: 1 1 auto;
+  height: 3px;
+  background: #0c0c0c;
+  transform: translateY(2px);
+}
+
+.p-stretch .r .ch {
+  width: 44px;
+  flex: 0 0 auto;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+
+.p-stretch .caption {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 8.5px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.p-stretch .bl { bottom: 18px; left: 26px; }
+.p-stretch .br { bottom: 18px; right: 24px; }
+
+/* =====================================================
+   006 — Statement (blue, underlined copy)
+   ===================================================== */
+
+.p-statement { background: #84b2f3; }
+
+.p-statement .copy {
+  position: absolute;
+  left: 26px;
+  top: 20px;
+  right: 20px;
+  font-size: 47px;
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+}
+
+.p-statement .l {
+  display: block;
+  width: fit-content;
+  border-bottom: 3px solid #0c0c0c;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.p-statement .l b { font-weight: 700; }
+
+.p-statement .bl {
+  left: 28px;
+  bottom: 22px;
+  line-height: 1.45;
+  color: rgba(12, 12, 12, 0.75);
+}
+
+.p-statement .br { right: 24px; bottom: 18px; }
+
+/* =====================================================
+   007 — Spread (red, pixel dot field)
+   ===================================================== */
+
+.p-spread { background: #e30000; }
+
+.p-spread .pixel { position: absolute; }
+
+.p-spread .pixel i {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #0c0c0c;
+}
+
+.p-spread .mid {
+  position: absolute;
+  left: 430px;
+  top: 122px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.p-spread .side {
+  position: absolute;
+  left: 30px;
+  top: 34px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.p-spread .br { right: 24px; bottom: 18px; }
+
+/* =====================================================
+   008 — Digital (purple, sideways bold statement)
+   ===================================================== */
+
+.p-digital { background: #9e84da; }
+
+.p-digital .side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 540px;
+  height: 900px;
+  padding: 44px 34px 30px;
+  transform: translate(0, 540px) rotate(-90deg);
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.p-digital .ln {
+  font-size: 73px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.p-digital .blk {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  background: #0c0c0c;
+  flex: 0 0 auto;
+}
+
+.p-digital .foot {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+/* =====================================================
+   009 — Reel (green, THE HERO OF TIME)
+   ===================================================== */
+
+.p-reel { background: #5bdd7e; }
+
+.p-reel .word {
+  position: absolute;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.78;
+  color: #0b0b0b;
+  white-space: nowrap;
+}
+
+.p-reel .w1 { left: 16px; top: 8px; font-size: 162px; }
+.p-reel .w2 { left: 16px; top: 139px; font-size: 162px; }
+.p-reel .w3 { right: 8px; bottom: -22px; font-size: 170px; }
+
+.p-reel .meta {
+  position: absolute;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.p-reel .m1 { right: 232px; top: 12px; }
+.p-reel .m2 { right: 62px; top: 38px; }
+.p-reel .m3 { right: 88px; top: 66px; }
+.p-reel .tri { right: 28px; top: 8px; font-size: 22px; }
+
+.p-reel .forest {
+  position: absolute;
+  left: 36px;
+  top: 322px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+}
+
+.p-reel .archives {
+  position: absolute;
+  left: 120px;
+  top: 360px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.p-reel .br { right: 20px; bottom: 14px; }
