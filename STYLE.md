@@ -77,6 +77,28 @@ fy         ← spring(targetLift, LIFT_W, LIFT_Z)
 
 Measured on the live page: a 2.4 slots/s drag gives about ±7 px of vertical travel, 8.6 slots/s gives ±24 px and 14 slots/s gives ±37 px, with 58 px at full speed; 0.6 s after release the residual is under 7 px and it is < 0.5 px by 1.2 s.
 
+## Wheel smoothing
+
+Dragging writes straight into the slider, because a grabbed row should track the pointer one-to-one. A wheel has no continuous pointer, so raw deltas step a whole card per notch and stop dead. Instead, feed wheel events into a small velocity model:
+
+```text
+d = deltaY + deltaX            // lines × 33, pages × 300, clamp ±320
+wheelVel += clamp(d × 0.015, …) capped ±6 slots/s
+each frame: pos += wheelVel · dt;  wheelVel *= e^(−dt / 0.3)
+when |wheelVel| < 0.08 and no wheel event for 140 ms:
+    target = round(pos + sign(wheelNet) × 0.22);  tween 320 ms ease-out cubic
+```
+
+| Constant | Value | Role |
+| --- | --- | --- |
+| `WHEEL_GAIN` | 0.015 slots/s per delta | A 100-unit notch starts at 1.5 slots/s |
+| `WHEEL_TAU` | 0.3 s | Exponential coasting constant (one notch ≈ 0.45 slot of glide) |
+| `WHEEL_MAX` | 6 slots/s | Velocity cap for fast repeated notches |
+| Settle | `< 0.08` slots/s, 140 ms idle | Hand over to the 320 ms snap ease |
+| Direction bias | 0.22 slot | A single light notch still commits to the next card instead of snapping back |
+
+Measured on the live page: one notch moves 0.33 → 0.42 → 1.0 slots over about 1.2 s; three quick notches add up to 2 cards; a pointer-down cancels the wheel velocity so dragging never fights inertia.
+
 ## Labels and spotlight
 
 - Labels use the same transform as their card (including tilt and wave offset), with a 44 px bold grotesque at `S = 1`, name at local (`34, 250`) and `→ 001` at (`280, 292`) inside a 393 × 238 frame.
@@ -106,6 +128,8 @@ Common ink is `#0c0c0c` on every card. Cards share a 900 × 540 poster canvas an
 - **Amplitude saturates instantly.** Dividing speed by 6 slots/s made the wave full size for almost any drag and feel constant. Dividing by 12 slots/s keeps the growth visible from slow to fast scrolls.
 - **Release keeps bobbing.** With `LIFT_Z = 0.3` the vertical spring rings for over a second. Damping 0.5 with a 0.12 s amplitude fade leaves a single small settle.
 - **Snap spikes the wave.** An instant jump to the nearest card kicks the velocity estimate and produces a fake wave burst. Tween the slider (240 ms ease-out) so release feeds real, decaying speed into the wave.
+- **One wheel notch jumps a full card and freezes.** Stepping `delta / 210` per event followed by a 220 ms timeout makes a discrete mouse wheel feel like a pager. Give the wheel a velocity impulse, exponential coasting and a 320 ms eased snap; keep drag on the direct path so the pointer still feels grabbed.
+- **Light notches snap back.** When wheel travel lands under half a slot, plain `round(pos)` returns to the same card. Bias the snap target by `0.22` slot toward the travel direction so one notch still commits while larger scrolls still round naturally.
 - **Cards leave a jump at the centre gap.** The front gap is steep (`−1112 px/slot` at `d = 0⁻`). Evaluate `F(d)` continuously for `−1 < d < 0`, and let the follow spring bridge the crossing for the delayed cards.
 - **Labels cover the wrong card.** Putting labels above cards hides the stack; keeping them below all cards reproduces the half-covered `→ 004` when a card is still sliding in.
 - **Fonts change the poster rhythm.** The CSS is authored against Helvetica proportions. The stack falls back through Nimbus Sans, FreeSans and Arial; check the Archive list and Reel headline at those fallbacks before changing sizes.

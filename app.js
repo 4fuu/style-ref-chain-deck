@@ -370,6 +370,8 @@ stage.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && e.button !== 0) return;
   dragging = true;
   tween = null;
+  wheelVel = 0;
+  wheelNet = 0;
   dragStartX = e.clientX;
   dragStartPos = pos;
   stage.classList.add("dragging");
@@ -401,17 +403,27 @@ stage.addEventListener("pointerup", endDrag);
 stage.addEventListener("pointercancel", endDrag);
 stage.addEventListener("lostpointercapture", () => endDrag());
 
-let wheelSnap = 0;
+// wheel: each event adds a velocity impulse, the row coasts under exponential
+// decay, then eases into the nearest card. Much softer than stepping per notch.
+const WHEEL_GAIN = 0.015; // slots/s of velocity per wheel delta unit
+const WHEEL_TAU = 0.3; // s, coasting time constant
+const WHEEL_MAX = 6; // slots/s
+const WHEEL_SETTLE_MS = 140;
+let wheelVel = 0;
+let wheelNet = 0;
+let lastWheelT = -1e9;
+
 stage.addEventListener(
   "wheel",
   (e) => {
     e.preventDefault();
+    let d = e.deltaY + e.deltaX;
+    if (e.deltaMode === 1) d *= 33;
+    else if (e.deltaMode === 2) d *= 300;
+    d = clamp(d, -320, 320);
     tween = null;
-    const step = (e.deltaY + e.deltaX) / (210 * S);
-    setPos(pos + step);
-    pushHistory(performance.now(), pos);
-    clearTimeout(wheelSnap);
-    wheelSnap = setTimeout(() => startSnap(Math.round(pos), 260), 220);
+    wheelVel = clamp(wheelVel + d * WHEEL_GAIN, -WHEEL_MAX, WHEEL_MAX);
+    lastWheelT = performance.now();
   },
   { passive: false }
 );
@@ -419,6 +431,8 @@ stage.addEventListener(
 window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
     tween = null;
+    wheelVel = 0;
+    wheelNet = 0;
     startSnap(Math.round(pos) + (e.key === "ArrowRight" ? 1 : -1), 300);
   }
 });
@@ -449,6 +463,19 @@ function frame(now) {
     const e = 1 - Math.pow(1 - k, 3);
     setPos(tween.from + (tween.to - tween.from) * e);
     if (k >= 1) tween = null;
+  }
+
+  if (!dragging && wheelVel !== 0) {
+    const before = pos;
+    setPos(pos + wheelVel * dt);
+    wheelNet += pos - before;
+    wheelVel *= Math.exp(-dt / WHEEL_TAU);
+    if (Math.abs(wheelVel) < 0.08 && now - lastWheelT > WHEEL_SETTLE_MS) {
+      const target = Math.round(pos + Math.sign(wheelNet) * 0.22);
+      wheelVel = 0;
+      wheelNet = 0;
+      startSnap(target, 320);
+    }
   }
 
   if (!dragging) pushHistory(now, pos);

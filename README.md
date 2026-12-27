@@ -21,7 +21,7 @@ The repository is both the finished piece and a reference implementation of the 
 ## Interaction
 
 - **Drag horizontally** with a mouse or a finger. One slot is about 105 px of travel; release and the slider eases to the nearest card in 240 ms.
-- **Scroll or swipe** with a wheel or trackpad. The row steps along and snaps after a short pause.
+- **Scroll or swipe** with a wheel or trackpad. Each wheel event adds a velocity impulse instead of jumping: one 100-unit notch glides about 0.45 slot over a second, then eases into the nearest card in 320 ms; quick notches add up.
 - **Press `←` or `→`** to move to the previous or next card.
 - The row lifts most when you move fast and stays almost flat when you move slowly: the wave amplitude scales with scroll speed, and its ringing fades within about half a second after you stop.
 
@@ -47,7 +47,7 @@ No dependencies, no build step. Fonts fall back through Helvetica, Nimbus Sans, 
    card.goal = positionAt(now - Math.abs(slot) * 10); // in slots
    ```
 
-2. **Per-card follow spring.** Each card chases its own goal with a second-order spring (`SPRING_W = 34`, `SPRING_Z = 0.72`); card speed adds a small in-plane tilt (`TILT_GAIN = 0.4`, max 9°).
+2. **Per-card follow spring.** Each card chases its own goal with a second-order spring (`SPRING_W = 34`, `SPRING_Z = 0.72`); card speed adds a small in-plane tilt (`TILT_GAIN = 0.4`, max 9°). Wheel scrolling keeps the same slider: a notch adds velocity (`1.5` slots/s at delta 100), exponential decay (`τ = 0.3 s`) coasts the row, and once it slows below `0.08` slots/s the slider tweens `320 ms` to the nearest card. Dragging stays direct.
 3. **Sparse travelling wave.** Each card also carries a vertical spring (`LIFT_W = 9`, `LIFT_Z = 0.5`) around a sine wave along the row normal: `waveAmp × sin(d × 2π/12 − phase)`. Slider speed feeds `waveAmp` linearly (full amplitude 58 px at about 12 slots/s), the phase keeps advancing at 3.2 rad/s, and each card reads its own delayed `d`, so crests pass down the row like a rope instead of the row bouncing as one block.
 4. **Asymmetric deck layout.** Past cards spread out in front with a 556 px gap and stack in front of the centre card; upcoming cards sit tightly behind and fan out quadratically (`F(d) = 62d + 5.7d²`). Card angle runs from about 24° in front to 10° at the far end, and brightness falls from 1 to 0.5 with distance.
 5. **Labels under the cards.** Each card owns a `name → 001` label in a layer below all cards. Its opacity fades as the card leaves the centre, and the front stack naturally covers the label of a card that is still sliding in.
